@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obrigado, de coração</title>
+<meta name="description" content="Um cartão de agradecimento feito com carinho. Toque para abrir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#1b1838;--bg2:#40234f;--glow:#f2b544;--rose:#ee7c96;--ink:#fff6ea;--muted:#d9c9dd;--paper:#fffaf1;--pink:#3a2250;--soft:#f3e6d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="light"]):not([data-theme="dark"]){--bg1:#ffd8c4;--bg2:#f5a9bf;--ink:#3a2250;--muted:#6b4a73;color-scheme:light}}
+:root[data-theme="dark"]{--bg1:#1b1838;--bg2:#40234f;--ink:#fff6ea;--muted:#d9c9dd}
+:root[data-theme="light"]{--bg1:#ffd8c4;--bg2:#f5a9bf;--ink:#3a2250;--muted:#6b4a73}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:18px;line-height:1.6}
+.stage{min-height:100svh;display:grid;place-items:center;padding:28px 18px;overflow-x:hidden}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+
+#intro{text-align:center;transition:opacity .5s,transform .7s}
+#intro h2{font-size:clamp(28px,7vw,40px);margin-bottom:8px}
+#intro p{margin:0 0 34px;color:var(--muted)}
+.scene{perspective:900px;display:inline-block}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;background:#e8a24a;border-radius:8px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.flap{position:absolute;inset:0 0 auto 0;height:58%;background:#d98e35;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s cubic-bezier(.5,0,.2,1);z-index:3;border-radius:8px 8px 0 0}
+.pocket{position:absolute;inset:0;background:#f6c273;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:8px;z-index:2}
+.seal{position:absolute;left:50%;top:58%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2b544 60%,#b97a12);color:#4a2c00;font-size:30px;z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:pulse 2s ease-in-out infinite;transition:opacity .3s}
+@keyframes pulse{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 0 rgba(242,181,68,.6)}50%{box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 18px rgba(242,181,68,0)}}
+.opened .flap{transform:rotateX(180deg);z-index:1}
+.opened .seal{opacity:0;animation:none;pointer-events:none}
+#intro.gone{opacity:0;transform:translateY(40px);pointer-events:none;position:absolute}
+
+#card{display:none;width:min(460px,100%);background:var(--paper);color:var(--pink);border-radius:20px;padding:34px 26px 28px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+#card.show{display:block;animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.94)}to{opacity:1;transform:none}}
+#msg{transition:opacity .25s}
+#msg.swap{opacity:0}
+#t{font-size:clamp(28px,7.2vw,38px)}
+#b{margin:14px 0 0;max-width:42ch}
+.sub{margin:26px 0 10px;font-weight:700;font-size:15px;color:#6b4a73}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--pink);background:transparent;color:var(--pink);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--pink);color:var(--paper)}
+.reasons{display:grid;gap:10px;margin-top:6px}
+.reason{width:100%;text-align:left;background:var(--soft);border:0;border-radius:14px;padding:12px 16px;color:var(--pink)}
+.reason strong{display:flex;justify-content:space-between;gap:10px}
+.reason strong::after{content:"+";font-size:22px;line-height:1;transition:transform .3s}
+.reason span{display:none;margin-top:6px;font-size:16px;line-height:1.5}
+.reason[aria-expanded="true"] span{display:block}
+.reason[aria-expanded="true"] strong::after{transform:rotate(45deg)}
+.hug{display:block;width:100%;margin-top:28px;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#ffd36e,#f2b544);color:#3a1230;font-weight:700;font-size:19px;box-shadow:0 8px 20px rgba(242,181,68,.45);transition:transform .15s}
+.hug:active{transform:scale(.97)}
+#hugmsg{min-height:1.6em;margin:10px 0 0;text-align:center;font-size:16px;color:#6b4a73}
+.sign{margin:14px 0 0;text-align:right;font-family:Caveat,cursive;font-size:34px;line-height:1.1;color:var(--pink)}
+.heart{position:fixed;z-index:20;pointer-events:none;font-size:26px;animation:fly 1.5s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+.conf{position:fixed;left:0;top:0;z-index:30;pointer-events:none;will-change:transform}
+@keyframes cannon{0%{transform:translate(0,0) rotate(0);opacity:1;animation-timing-function:cubic-bezier(.15,.85,.35,1)}40%{transform:translate(calc(var(--dx)*.7),var(--dy)) rotate(calc(var(--rot)*.5));opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}100%{transform:translate(var(--dx),var(--fall)) rotate(var(--rot));opacity:.9}}
+@keyframes rain{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--fall)) rotate(var(--rot))}}
+@keyframes tw{from{filter:brightness(.95)}to{filter:brightness(1.9) saturate(1.3)}}
+@media (prefers-reduced-motion:reduce){.seal{animation:none}#card.show{animation:none}.flap,#intro{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <section id="intro">
+    <h2>Tem uma coisa para você</h2>
+    <p>Toque no selo para abrir</p>
+    <div class="scene"><div class="env" id="env">
+      <div class="flap"></div><div class="pocket"></div>
+      <button class="seal" id="seal" aria-label="Abrir o cartão">★</button>
+    </div></div>
+  </section>
+
+  <article id="card" aria-live="polite">
+    <div id="msg">
+      <h1 id="t"></h1>
+      <p id="b"></p>
+      <p class="sub">Por que eu agradeço (toque para ver)</p>
+      <div class="reasons" id="reasons"></div>
+    </div>
+    <button class="hug" id="hug">Receber o meu obrigado ★</button>
+    <p id="hugmsg" aria-live="polite"></p>
+    <p class="sign">Com gratidão,<br>Pedro Luiz</p>
+  </article>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("t").textContent="Obrigado por fazer parte dos meus dias.";
+$("b").textContent="Tem gente que torna a rotina mais leve só por ser quem é. Pelo bom dia, pela atenção e pelo cuidado de cada visita, eu queria que você soubesse o quanto isso significa para mim.";
+[["O atendimento","Sempre com atenção, paciência e boa vontade."],["O sorriso","Ele muda o clima de qualquer dia."],["A confiança","Voltar sempre é o meu jeito de dizer que gosto daqui."]].forEach(function(x){
+  var bt=document.createElement("button");bt.className="reason";bt.setAttribute("aria-expanded","false");
+  var s=document.createElement("strong");s.textContent=x[0];
+  var p=document.createElement("span");p.textContent=x[1];
+  bt.appendChild(s);bt.appendChild(p);
+  bt.onclick=function(){var o=bt.getAttribute("aria-expanded")==="true";bt.setAttribute("aria-expanded",o?"false":"true");if(!o)rain(50)};
+  $("reasons").appendChild(bt);
+});
+$("seal").onclick=function(){
+  var sr=$("seal").getBoundingClientRect();cannon(sr.left+sr.width/2,sr.top+sr.height/2,90);
+  $("env").classList.add("opened");
+  setTimeout(function(){$("intro").classList.add("gone");$("card").classList.add("show");window.scrollTo(0,0);burst(innerWidth/2,innerHeight/2,16)},reduce?0:950);
+};
+function burst(x,y,n){
+  if(reduce)return;
+  var E=["⭐","✨","🌟","👏","⭐"];
+  for(var i=0;i<n;i++){
+    var s=document.createElement("span");s.className="heart";s.textContent=E[i%E.length];
+    s.style.left=x+"px";s.style.top=y+"px";
+    s.style.setProperty("--dx",(Math.random()*240-120)+"px");
+    s.style.setProperty("--dy",(-80-Math.random()*200)+"px");
+    s.style.animationDelay=(Math.random()*.25)+"s";
+    s.onanimationend=function(){this.remove()};
+    document.body.appendChild(s);
+  }
+}
+var PAL=["#ffd36e","#f2b544","#ff7a9c","#6ec6ff","#8be28b","#c79bff","#ffffff","#ff9a5a"];
+function piece(){
+  var e=document.createElement("span");e.className="conf";
+  var c=PAL[Math.floor(Math.random()*PAL.length)],k=Math.random();
+  e.style.background=c;e.style.boxShadow="0 0 8px "+c;
+  if(k<.4){e.style.width="8px";e.style.height="14px"}
+  else if(k<.7){e.style.width="9px";e.style.height="9px";e.style.borderRadius="50%"}
+  else{e.style.width="15px";e.style.height="15px";e.style.boxShadow="none";e.style.clipPath="polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"}
+  e.onanimationend=function(ev){if(ev.animationName!=="tw")this.remove()};
+  document.body.appendChild(e);return e;
+}
+function cannon(x,y,n){
+  if(reduce)return;
+  for(var i=0;i<n;i++){
+    var e=piece(),d=1.9+Math.random()*1.5;
+    e.style.left=x+"px";e.style.top=y+"px";
+    e.style.setProperty("--dx",((Math.random()*2-1)*Math.min(innerWidth*.45,280))+"px");
+    e.style.setProperty("--dy",(-(170+Math.random()*330))+"px");
+    e.style.setProperty("--fall",(innerHeight-y+60)+"px");
+    e.style.setProperty("--rot",((Math.random()*2-1)*720)+"deg");
+    e.style.animation="cannon "+d+"s forwards,tw .28s infinite alternate";
+  }
+}
+function rain(n){
+  if(reduce)return;
+  for(var i=0;i<n;i++){
+    var e=piece(),d=2.2+Math.random()*2;
+    e.style.left=(Math.random()*innerWidth)+"px";e.style.top="-24px";
+    e.style.setProperty("--dx",((Math.random()*2-1)*90)+"px");
+    e.style.setProperty("--fall",(innerHeight+60)+"px");
+    e.style.setProperty("--rot",((Math.random()*2-1)*900)+"deg");
+    e.style.animation="rain "+d+"s linear "+(Math.random()*.9)+"s both,tw .28s infinite alternate";
+  }
+}
+var hugs=0;
+$("hug").onclick=function(e){
+  hugs++;
+  var r=this.getBoundingClientRect();
+  burst(e.clientX||r.left+r.width/2,e.clientY||r.top,12);
+  $("hugmsg").textContent=hugs===1?"Obrigado de verdade.":hugs<5?"O seu trabalho faz muita diferença.":"Já são "+hugs+" agradecimentos. Gratidão mesmo.";
+};
+</script>
+</body>
+</html>
